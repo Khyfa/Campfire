@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Campfire">
+<meta name="theme-color" content="#14100e">
+<title>Campfire</title>
+<style>
+:root{
+  --bg:#14100e; --card:#1e1815; --card2:#261e1a; --line:#33281f;
+  --txt:#f4ebe1; --mut:#a3907f; --amb:#f0a44a; --amb2:#ffc76b;
+  --g1:rgba(240,164,74,.22); --g2:rgba(255,120,40,.10);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{
+  background:var(--bg);color:var(--txt);
+  font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  display:flex;justify-content:center;overflow-x:hidden;
+  transition:background .5s ease; -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit}
+
+/* ambience */
+.glowbg{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(120% 60% at 50% 108%, var(--g1) 0%, transparent 60%),
+             radial-gradient(80% 50% at 85% 0%, var(--g2) 0%, transparent 70%);}
+.sp{position:fixed;bottom:-20px;width:5px;height:5px;border-radius:50%;background:var(--amb2);
+  filter:blur(1px);animation:rise linear infinite;z-index:0;pointer-events:none}
+@keyframes rise{0%{transform:translateY(0) translateX(0);opacity:0}
+  12%{opacity:.5} 100%{transform:translateY(-110vh) translateX(24px);opacity:0}}
+
+.app{width:100%;max-width:460px;min-height:100vh;display:flex;flex-direction:column;position:relative;z-index:1}
+
+/* header */
+.top{padding:max(14px,env(safe-area-inset-top)) 18px 4px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.brand{font-weight:800;font-size:17px;letter-spacing:.2px}
+.brand small{display:block;font-weight:500;font-size:11px;color:var(--mut);margin-top:2px}
+.xpwrap{width:138px;text-align:right}
+.lvlrow{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.lvl{font-size:12px;font-weight:800;color:var(--amb2);letter-spacing:.2px}
+.sparks{font-size:12px;font-weight:800;color:var(--amb)}
+.xpbar{height:7px;border-radius:99px;background:#281f19;overflow:hidden;margin:3px 0}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--amb),var(--amb2));border-radius:99px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.xplab{font-size:10.5px;color:var(--mut)}
+
+main{flex:1;padding:6px 18px 124px}
+
+/* nav */
+nav{position:fixed;bottom:0;left:0;right:0;margin:0 auto;max-width:460px;
+  display:flex;gap:8px;padding:10px 16px max(18px,env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(0,0,0,0),var(--bg) 40%);z-index:5}
+nav button{flex:1;padding:12px 4px;border-radius:14px;border:1px solid var(--line);
+  background:var(--card);color:var(--mut);font-size:12.5px;font-weight:800;cursor:pointer;transition:transform .08s}
+nav button:active{transform:scale(.96)}
+nav button.on{background:linear-gradient(180deg,var(--card2),var(--card));color:var(--amb2);border-color:var(--amb)}
+
+/* shared */
+.h2{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--amb);margin:26px 0 10px;font-weight:800}
+.tiny{font-size:11px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--mut)}
+.mut{color:var(--mut);font-size:13.5px;line-height:1.55}
+.tag{font-size:11.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--amb)}
+.micro{font-size:12px;line-height:1.55;color:#8a7868;margin:12px 2px 0}
+.btn{padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--card2);color:var(--txt);
+  font-weight:700;font-size:15px;cursor:pointer;transition:transform .08s}
+.btn:active{transform:scale(.975)}
+.btn.small{padding:10px 14px;font-size:13px;border-radius:12px}
+.btn.full{width:100%;margin-top:10px}
+.btn.ghost{background:transparent;color:var(--mut);border-color:var(--line)}
+.btn.primary{background:linear-gradient(180deg,var(--card2),var(--card));border-color:var(--amb);color:var(--amb2);
+  box-shadow:0 12px 34px -16px var(--amb),0 0 0 1px rgba(255,255,255,.02) inset}
+.empty{padding:54px 8px;text-align:center}
+.empty .big{font-size:22px;font-weight:800;margin-bottom:8px}
+.empty .btn{margin-top:18px}
+.inp{width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:#151110;color:var(--txt);
+  font:inherit;font-size:16px;margin-bottom:10px;outline:none}
+.inp:focus{border-color:var(--amb)}
+
+/* triage */
+.hintrow{display:flex;gap:8px;margin:6px 0 12px}
+.pill{font-size:11.5px;font-weight:800;padding:5px 11px;border-radius:99px;background:var(--card2);color:var(--amb2);border:1px solid var(--line)}
+.pill.soft{background:transparent;color:var(--mut);font-weight:600}
+.stack{position:relative;height:196px;margin:0 0 14px}
+.card{border-radius:22px}
+.card.ghost{position:absolute;inset:0;transform:translateY(14px) scale(.955);background:var(--card);opacity:.5;z-index:1}
+.card.main{position:relative;z-index:2;height:100%;padding:22px;display:flex;flex-direction:column;justify-content:center;
+  background:linear-gradient(170deg,var(--card2),var(--card));border:1px solid var(--line);
+  box-shadow:0 22px 44px -26px #000}
+.card-title{font-size:21px;line-height:1.28;font-weight:800;margin:10px 0 8px}
+.card-from{font-size:13px;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2 button{padding:15px 10px;border-radius:16px;border:1px solid var(--line);background:var(--card2);color:var(--txt);
+  font-weight:800;font-size:15px;cursor:pointer;transition:transform .08s}
+.grid2 button:active{transform:scale(.975)}
+.grid2 button.primary{background:linear-gradient(180deg,var(--card2),var(--card));border-color:var(--amb);color:var(--amb2);
+  box-shadow:0 12px 30px -14px var(--amb)}
+.addrow{margin:16px 0 4px;display:flex;justify-content:center}
+
+/* lists */
+.list{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:16px;
+  border:1px solid var(--line);background:var(--card)}
+.rowmain{display:flex;flex-direction:column;gap:3px;min-width:0}
+.rowtitle{font-size:14.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rowsub{font-size:11.5px;color:var(--mut)}
+.go{font-size:12px;font-weight:800;color:var(--amb2);padding:8px 12px;border-radius:99px;background:var(--card2);
+  border:1px solid var(--line);cursor:pointer;flex:none}
+
+/* today */
+.slots{display:flex;flex-direction:column;gap:10px}
+.slot{display:flex;flex-direction:column;gap:5px;text-align:left;padding:16px 18px;border-radius:18px;
+  border:1px solid var(--line);background:linear-gradient(170deg,var(--card2),var(--card));color:inherit;cursor:pointer;transition:transform .08s}
+.slot:active{transform:scale(.985)}
+.slot.empty{border-style:dashed;border-color:var(--line);background:transparent;align-items:center;justify-content:center;
+  min-height:72px;cursor:default;opacity:.55;font-size:13px}
+.slot-tag{font-size:11px;font-weight:800;color:var(--amb);text-transform:uppercase;letter-spacing:.3px}
+.slot-title{font-size:16.5px;font-weight:700;line-height:1.3}
+.goodday{margin-top:18px;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);
+  color:var(--amb2);font-size:13px;line-height:1.5;font-weight:600}
+
+/* camp */
+.scene{display:flex;align-items:flex-end;justify-content:center;gap:22px;padding:26px 0 10px}
+.creature{overflow:visible;flex:none}
+.blob{animation:breathe 4.6s ease-in-out infinite;transform-origin:56px 100px}
+@keyframes breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.04)}}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 5.4s infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.fire{position:relative;width:54px;height:72px;transform:scale(var(--fs,1));transform-origin:50% 100%;
+  margin-bottom:4px;transition:transform 1.2s ease}
+.flame{position:absolute;left:50%;bottom:0;width:54px;height:72px;margin-left:-27px;
+  background:radial-gradient(55% 60% at 50% 70%, #fff6d6 0%, #ffc76b 32%, #f08d2a 62%, rgba(190,80,15,.05) 100%);
+  border-radius:50% 50% 46% 46%/66% 66% 34% 34%;
+  transform-origin:50% 100%;animation:flick 2.6s ease-in-out infinite;filter:blur(.3px)}
+.flame.f2{width:34px;height:46px;margin-left:-17px;opacity:.9;animation-duration:1.9s;animation-delay:-.4s;
+  background:radial-gradient(55% 60% at 50% 72%, #fffbe8 0%, #ffd98a 40%, rgba(255,180,80,0) 92%)}
+@keyframes flick{0%,100%{transform:scaleY(1) scaleX(1)}35%{transform:scaleY(1.08) scaleX(.94)}60%{transform:scaleY(.94) scaleX(1.05)}}
+.quote{text-align:center;font-size:15.5px;line-height:1.5;font-weight:600;color:var(--txt);margin:8px 6px 24px;opacity:.92}
+.statrow{display:flex;gap:10px;margin-bottom:6px}
+.stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px;min-width:0}
+.stat b{display:block;font-size:18px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stat span{font-size:11px;color:var(--mut);font-weight:600}
+.themerow{display:flex;gap:8px;flex-wrap:wrap}
+.theme{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;border:1px solid var(--line);
+  background:var(--card);color:var(--txt);font-size:13px;font-weight:700;cursor:pointer;transition:transform .08s}
+.theme:active{transform:scale(.96)}
+.theme.on{border-color:var(--amb);box-shadow:0 0 0 1px var(--amb),0 0 22px -8px var(--amb)}
+.theme .dot{width:12px;height:12px;border-radius:50%;display:block}
+.theme em{font-style:normal;font-size:11.5px;color:var(--amb2);font-weight:800}
+.loglist{margin-top:4px}
+.logrow{display:flex;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line);font-size:13.5px}
+.logrow time{color:var(--mut);font-size:11.5px;font-weight:700;flex:none;width:42px;padding-top:2px}
+.fine{font-size:11.5px;color:var(--mut);line-height:1.8;margin-top:26px;opacity:.75}
+.reset{background:transparent;border:none;color:var(--amb2);font-size:11.5px;cursor:pointer;padding:0;text-decoration:underline}
+
+/* play */
+.playhero{position:relative;margin-top:10px;padding:32px 22px 24px;border-radius:26px;border:1px solid var(--line);
+  background:linear-gradient(165deg,var(--card2),var(--card));overflow:hidden;text-align:center}
+.playhero h1{font-size:40px;margin:10px 0;font-weight:900;letter-spacing:-1.4px;
+  background:linear-gradient(100deg,var(--amb2),var(--amb));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ph-glow{position:absolute;left:50%;top:-70px;width:270px;height:270px;margin-left:-135px;border-radius:50%;
+  background:radial-gradient(circle,var(--g1),transparent 70%);filter:blur(14px);animation:pulse 4.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:.8}50%{transform:scale(1.16);opacity:1}}
+
+/* overlays */
+.overlay{position:fixed;inset:0;z-index:50;overflow-y:auto;display:flex;justify-content:center;background:var(--bg)}
+.hidden{display:none!important}
+.sheet{width:100%;max-width:460px;padding:max(18px,env(safe-area-inset-top)) 20px 46px;display:flex;flex-direction:column;min-height:100%}
+.restwrap{text-align:center;padding-top:8vh}
+.rtitle{font-size:42px;font-weight:900;letter-spacing:-1.6px;margin:12px 0 8px;
+  background:linear-gradient(100deg,var(--amb2),var(--amb));-webkit-background-clip:text;background-clip:text;color:transparent}
+.fhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
+.fhead .x{background:transparent;border:1px solid var(--line);color:var(--mut);font-size:12.5px;font-weight:800;
+  padding:8px 14px;border-radius:99px;cursor:pointer}
+.ftitle{font-size:24px;line-height:1.24;font-weight:800;margin:0 0 6px}
+.ffrom{font-size:13.5px;color:var(--mut);margin-bottom:22px}
+.firststep{background:linear-gradient(170deg,var(--card2),var(--card));border:1px solid var(--line);
+  border-radius:18px;padding:16px 18px;margin-bottom:18px}
+.fslabel{font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--amb);margin-bottom:7px}
+.fstext{font-size:16px;line-height:1.45;font-weight:600}
+.melt{margin-bottom:20px}
+.puddle{height:14px;border-radius:99px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.puddle i{display:block;height:100%;width:0;border-radius:99px;transition:width 1s linear;
+  background:linear-gradient(90deg,var(--amb),var(--amb2))}
+.meltrow{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:11.5px;color:var(--mut);font-weight:600}
+.draftbox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 16px 12px;margin-bottom:16px}
+textarea{width:100%;background:#151110;border:1px solid var(--line);border-radius:12px;color:var(--txt);
+  font:inherit;font-size:16px;line-height:1.5;padding:12px;resize:vertical;margin-bottom:10px;outline:none}
+.drow{display:flex;gap:8px;flex-wrap:wrap}
+.actiongap{margin-top:auto;padding-top:8px}
+
+/* game */
+#game{background:#050508;display:block;overflow:hidden}
+#gc{position:absolute;inset:0;display:block;touch-action:none}
+.ghud{position:absolute;top:0;left:0;right:0;display:flex;align-items:flex-start;justify-content:space-between;
+  padding:max(18px,env(safe-area-inset-top)) 20px 0;z-index:2;pointer-events:none}
+.gscore{font-size:42px;font-weight:900;line-height:1;letter-spacing:-1.5px;text-shadow:0 0 30px var(--g1);color:#fff}
+.gsub{font-size:11.5px;color:rgba(255,255,255,.55);font-weight:700;margin-top:5px}
+.gdone{pointer-events:auto;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#fff;
+  font-size:13px;font-weight:800;padding:11px 18px;border-radius:999px;cursor:pointer}
+.gcombo{position:absolute;left:0;right:0;top:30%;text-align:center;font-size:23px;font-weight:900;color:#fff;
+  opacity:0;transform:scale(.85);transition:opacity .2s,transform .2s;pointer-events:none;z-index:2;
+  text-shadow:0 0 26px var(--amb);letter-spacing:-.5px}
+.gcombo.show{opacity:1;transform:scale(1)}
+.gtip{position:absolute;bottom:max(26px,env(safe-area-inset-bottom));left:20px;right:20px;text-align:center;
+  font-size:12px;color:rgba(255,255,255,.38);font-weight:600;pointer-events:none;z-index:2}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,14px);z-index:200;
+  background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--amb);color:var(--amb2);
+  padding:11px 20px;border-radius:99px;font-size:14px;font-weight:800;opacity:0;pointer-events:none;
+  transition:opacity .25s,transform .25s;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.big{font-size:15.5px;box-shadow:0 0 0 5px rgba(255,255,255,.06),0 0 40px -10px var(--amb)}
+</style>
+</head>
+<body>
+<div class="glowbg"></div>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">Campfire<small>one thing at a time</small></div>
+    <div class="xpwrap">
+      <div class="lvlrow"><span class="lvl" id="lvl">Spark</span><span class="sparks" id="sparks">✦ 0</span></div>
+      <div class="xpbar"><i id="xpfill" style="width:0%"></i></div>
+      <div class="xplab" id="xplab">0 XP</div>
+    </div>
+  </header>
+  <main id="view"></main>
+  <nav>
+    <button data-act="tab" data-tab="triage">Triage</button>
+    <button data-act="tab" data-tab="today">Today</button>
+    <button data-act="tab" data-tab="play">Play</button>
+    <button data-act="tab" data-tab="camp">Camp</button>
+  </nav>
+</div>
+
+<div id="focus" class="overlay hidden"></div>
+
+<div id="add" class="overlay hidden">
+  <div class="sheet">
+    <div class="fhead"><span class="tag">new thing</span><button class="x" data-act="add-close">Cancel</button></div>
+    <input id="add-title" class="inp" placeholder="What is it?" autocomplete="off">
+    <input id="add-from" class="inp" placeholder="Who from (optional)" autocomplete="off">
+    <div class="drow" style="margin:6px 0 12px">
+      <button class="btn small" id="add-kind-msg" data-act="add-kind" data-kind="msg">Message</button>
+      <button class="btn small ghost" id="add-kind-task" data-act="add-kind" data-kind="task">Task</button>
+    </div>
+    <div class="drow" style="margin-bottom:16px">
+      <button class="btn small" id="est-1" data-act="add-est" data-est="1">1 min</button>
+      <button class="btn small ghost" id="est-2" data-act="add-est" data-est="2">2 min</button>
+      <button class="btn small ghost" id="est-5" data-act="add-est" data-est="5">5 min</button>
+      <button class="btn small ghost" id="est-10" data-act="add-est" data-est="10">10 min</button>
+      <button class="btn small ghost" id="est-20" data-act="add-est" data-est="20">20 min</button>
+    </div>
+    <button class="btn primary full" data-act="add-save">Add to the deck</button>
+  </div>
+</div>
+
+<div id="game" class="overlay hidden">
+  <canvas id="gc"></canvas>
+  <div class="ghud">
+    <div>
+      <div class="gscore" id="gscore">0</div>
+      <div class="gsub" id="gsub">50 points to a spark</div>
+    </div>
+    <button class="gdone" data-act="end-game">Done</button>
+  </div>
+  <div class="gcombo" id="gcombo"></div>
+  <div class="gtip">Tap the embers. Miss one and nothing happens.</div>
+</div>
+
+<div id="result" class="overlay hidden"></div>
+<div id="toast" class="toast"></div>
+
+<script>
+/* ================= helpers ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY = 'campfire.v4';
+const todayStr = () => new Date().toISOString().slice(0, 10);
+const hhmm = t => { const d = new Date(t); return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); };
+
+function hexA(hex, a){
+  let c = String(hex || '#ffffff').trim();
+  if (c[0] !== '#') return c;
+  if (c.length === 4) c = '#' + c[1]+c[1]+c[2]+c[2]+c[3]+c[3];
+  const n = parseInt(c.slice(1), 16);
+  return 'rgba(' + ((n>>16)&255) + ',' + ((n>>8)&255) + ',' + (n&255) + ',' + a + ')';
+}
+
+const LEVELS = [
+  { name:'Spark',        at:0 },
+  { name:'Kindling',     at:70 },
+  { name:'Ember',        at:160 },
+  { name:'Steady Flame', at:290 },
+  { name:'Warm Hearth',  at:460 },
+  { name:'Bright Fire',  at:680 },
+  { name:'Beacon',       at:950 },
+  { name:'Open Sky',     at:1300 }
+];
+
+const LINES = [
+  'I’m up whenever you are.',
+  'There’s no streak to lose here.',
+  'One thing counts as a day.',
+  'You can put it down and pick it up again.',
+  'Nothing on this screen is late.',
+  'The fire doesn’t go out. It just gets cosy.',
+  'Slow is a speed.'
+];
+
+const SMALLER = [
+  'Open it and read the first line. Nothing else.',
+  'Stand up and put your phone in your pocket. That counts.',
+  'Say out loud what the very next single action is.'
+];
+
+const THEMES = [
+  { id:'ember', name:'Ember', cost:0, v:{ '--bg':'#14100e','--card':'#1e1815','--card2':'#261e1a','--line':'#33281f','--txt':'#f4ebe1','--mut':'#a3907f','--amb':'#f0a44a','--amb2':'#ffc76b','--g1':'rgba(240,164,74,.22)','--g2':'rgba(255,120,40,.10)' } },
+  { id:'aurora', name:'Aurora', cost:2, v:{ '--bg':'#07121a','--card':'#10202b','--card2':'#172c39','--line':'#1f3c4c','--txt':'#eaf8fb','--mut':'#8aa7b6','--amb':'#4fd6c4','--amb2':'#a5f3e6','--g1':'rgba(79,214,196,.22)','--g2':'rgba(120,90,255,.14)' } },
+  { id:'dusk', name:'Dusk', cost:4, v:{ '--bg':'#110e1c','--card':'#1b1729','--card2':'#241f36','--line':'#332c4b','--txt':'#f1ecff','--mut':'#9b93b5','--amb':'#b18cff','--amb2':'#d9c7ff','--g1':'rgba(177,140,255,.22)','--g2':'rgba(255,120,190,.10)' } },
+  { id:'frost', name:'Frost', cost:6, v:{ '--bg':'#0a1318','--card':'#12202a','--card2':'#182b37','--line':'#22394a','--txt':'#eef7fc','--mut':'#8ea6b5','--amb':'#79d2ff','--amb2':'#c2ecff','--g1':'rgba(121,210,255,.22)','--g2':'rgba(150,200,255,.10)' } },
+  { id:'sunset', name:'Sunset', cost:9, v:{ '--bg':'#170e11','--card':'#241419','--card2':'#2e1a21','--line':'#44262f','--txt':'#fbecec','--mut':'#b08e94','--amb':'#ff8f6b','--amb2':'#ffc2a8','--g1':'rgba(255,143,107,.24)','--g2':'rgba(255,90,140,.12)' } }
+];
+
+function levelInfo(xp){
+  let i = 0;
+  for (let k = 0; k < LEVELS.length; k++) if (xp >= LEVELS[k].at) i = k;
+  const cur = LEVELS[i], next = LEVELS[i + 1];
+  return {
+    i, name: cur.name, next: next ? next.name : null,
+    pct: next ? Math.min(100, ((xp - cur.at) / (next.at - cur.at)) * 100) : 100,
+    toNext: next ? next.at - xp : 0
+  };
+}
+
+/* ================= state ================= */
+function seedItems(){
+  return [
+    { id:'i1', kind:'msg', title:'Your weekly digest — 47 unread items', from:'Newsletter', est:1, bucket:'inbox',
+      draft:'', firstStep:'Open it, read one headline, and let the rest go.' },
+    { id:'i2', kind:'msg', title:'Quick one — are you free Thursday?', from:'Sam', est:2, bucket:'inbox',
+      draft:'Thursday works! Want to grab food around 7?', firstStep:'Look at Thursday. Decide, don’t deliberate.' },
+    { id:'i3', kind:'msg', title:'Confirm your dentist appointment?', from:'Bright Smile Dental', est:2, bucket:'inbox',
+      draft:'Confirmed — see you then. Thanks for the reminder!', firstStep:'Check the calendar. One glance.' },
+    { id:'i4', kind:'msg', title:'Can you send me the Q1 numbers?', from:'Dana · work', est:5, bucket:'inbox',
+      draft:'Hey Dana — I’ll send the Q1 numbers over this afternoon. Anything else you need with them?',
+      firstStep:'Open the folder and look for the file. That’s the whole step.' },
+    { id:'i5', kind:'msg', title:'Invoice #2291 — payment reminder', from:'Northwind Accounts', est:4, bucket:'inbox',
+      draft:'Hi — thanks for the nudge. I’ll sort invoice #2291 by Friday and confirm here.',
+      firstStep:'Find the invoice and check the amount.' },
+    { id:'i6', kind:'msg', title:'Could you read my draft before Monday?', from:'Priya · work', est:12, bucket:'inbox',
+      draft:'Hi Priya — yes. I’ll read it and send comments before Monday.',
+      firstStep:'Open the doc. Read page one only.' },
+    { id:'i7', kind:'task', title:'Replace the bulb in the hallway', from:'', est:5, bucket:'inbox',
+      draft:'', firstStep:'Get the bulb and the step-stool. Leave them by the door.' },
+    { id:'i8', kind:'task', title:'Book the train tickets for the 3rd', from:'', est:10, bucket:'inbox',
+      draft:'', firstStep:'Open the booking site and pick a date. That is the whole first step.' },
+    { id:'i9', kind:'task', title:'Do the insurance paperwork', from:'', est:20, bucket:'inbox',
+      draft:'', firstStep:'Find the letter with the claim number on it.' }
+  ];
+}
+
+function fresh(){
+  return {
+    xp:0, warmth:55, cleared:0, sparks:0,
+    theme:'ember', owned:['ember'], sound:true,
+    day:todayStr(), log:[], items:seedItems()
+  };
+}
+
+let state, tab = 'triage', F = null, ADD = { kind:'msg', est:5 }, resetArmed = 0;
+
+function load(){
+  state = fresh();
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p && typeof p === 'object') state = Object.assign(state, p);
+    }
+  } catch(e){}
+  if (!Array.isArray(state.items)) state.items = seedItems();
+  if (!Array.isArray(state.owned)) state.owned = ['ember'];
+  if (!state.owned.includes('ember')) state.owned.push('ember');
+  if (!THEMES.some(t => t.id === state.theme)) state.theme = 'ember';
+  if (state.day !== todayStr()) {
+    state.day = todayStr();
+    state.warmth = Math.max(40, state.warmth - 8);
+    state.cleared = 0;
+    state.log = [];
+    save();
+  }
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+
+function applyTheme(){
+  const t = THEMES.find(x => x.id === state.theme) || THEMES[0];
+  Object.keys(t.v).forEach(k => document.documentElement.style.setProperty(k, t.v[k]));
+  const m = document.querySelector('meta[name=theme-color]');
+  if (m) m.setAttribute('content', t.v['--bg']);
+}
+
+/* ================= sound ================= */
+let AC = null;
+function tone(freq, dur, vol, type){
+  if (!state || !state.sound) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = type || 'sine';
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(vol || 0.05, AC.currentTime + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + dur);
+    o.connect(g); g.connect(AC.destination);
+    o.start(); o.stop(AC.currentTime + dur + 0.03);
+  } catch(e){}
+}
+
+/* ================= toast + xp ================= */
+let toastTimer;
+function showToast(msg, big){
+  const el = $('#toast');
+  el.textContent = msg;
+  el.className = 'toast show' + (big ? ' big' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = 'toast'; }, 1900);
+}
+
+function award(n, msg, cleared){
+  const before = levelInfo(state.xp).i;
+  state.xp += n;
+  state.warmth = Math.min(100, state.warmth + 6);
+  if (cleared) state.cleared = (state.cleared || 0) + 1;
+  if (msg) state.log.unshift({ t: Date.now(), msg: msg });
+  state.log = state.log.slice(0, 40);
+  const after = levelInfo(state.xp).i;
+  save();
+  if (after > before) {
+    tone(660, .28, .06);
+    setTimeout(() => tone(880, .5, .06), 150);
+    showToast('+' + n + ' XP — ' + LEVELS[after].name + '!', true);
+  } else {
+    tone(520, .22, .045);
+    showToast('+' + n + ' XP');
+  }
+}
+
+/* ================= render ================= */
+function render(){
+  const L = levelInfo(state.xp);
+  $('#lvl').textContent = L.name;
+  $('#sparks').textContent = '✦ ' + state.sparks;
+  $('#xpfill').style.width = L.pct.toFixed(1) + '%';
+  $('#xplab').textContent = L.next ? (L.toNext + ' XP to ' + L.next) : 'Top of the mountain';
+  $('#view').innerHTML = ({ triage: viewTriage, today: viewToday, play: viewPlay, camp: viewCamp })[tab]();
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+}
+
+function viewTriage(){
+  const q = state.items.filter(i => i.bucket === 'inbox');
+  const parked = state.items.filter(i => i.bucket === 'later');
+  let h = '';
+  if (q.length) {
+    const it = q[0];
+    h += '<div class="hintrow"><span class="pill">' + q.length + ' waiting</span><span class="pill soft">no wrong answer</span></div>';
+    h += '<div class="stack">' + (q.length > 1 ? '<div class="card ghost"></div>' : '') +
+      '<div class="card main">' +
+        '<div class="tag">' + (it.kind === 'msg' ? 'Message' : 'Task') + ' · about ' + it.est + ' min</div>' +
+        '<div class="card-title">' + esc(it.title) + '</div>' +
+        (it.from ? '<div class="card-from">' + esc(it.from) + '</div>' : '') +
+      '</div></div>';
+    h += '<div class="grid2">' +
+      '<button class="primary" data-act="triage" data-id="' + it.id + '" data-to="today">Do it now</button>' +
+      '<button data-act="triage" data-id="' + it.id + '" data-to="sprint">' + (it.kind === 'msg' ? 'Quick reply' : 'Quick win') + '</button>' +
+      '<button data-act="triage" data-id="' + it.id + '" data-to="later">Park it</button>' +
+      '<button data-act="triage" data-id="' + it.id + '" data-to="released">Not mine</button>' +
+    '</div>';
+    h += '<p class="micro">“Park it” isn’t a no. It means “not this minute” — and it still earns XP.</p>';
+  } else {
+    h += '<div class="empty"><div class="big">Nothing waiting.</div>' +
+      '<p class="mut">The deck is clear. Anything new can land here whenever it shows up.</p></div>';
+  }
+  h += '<div class="addrow"><button class="btn small" data-act="add-open">＋ Add something</button></div>';
+  if (parked.length) {
+    h += '<div class="h2">Parked <span class="tiny">— ' + parked.length + ' waiting quietly</span></div><div class="list">';
+    parked.forEach(p => {
+      h += '<div class="row"><div class="rowmain"><div class="rowtitle">' + esc(p.title) + '</div>' +
+        '<div class="rowsub">' + (p.from ? esc(p.from) + ' · ' : '') + 'about ' + p.est + ' min</div></div>' +
+        '<button class="go" data-act="bring-back" data-id="' + p.id + '">Bring back</button></div>';
+    });
+    h += '</div>';
+  }
+  return h;
+}
+
+function viewToday(){
+  const now = state.items.filter(i => i.bucket === 'today' || i.bucket === 'sprint');
+  let h = '<div class="h2">Now <span class="tiny">— three is plenty</span></div><div class="slots">';
+  for (let k = 0; k < 3; k++) {
+    const it = now[k];
+    if (it) {
+      h += '<button class="slot" data-act="open-focus" data-id="' + it.id + '">' +
+        '<span class="slot-tag">' + (it.bucket === 'sprint' ? 'Quick · ' : '') + 'about ' + it.est + ' min</span>' +
+        '<span class="slot-title">' + esc(it.title) + '</span></button>';
+    } else {
+      h += '<div class="slot empty"><span>open slot</span></div>';
+    }
+  }
+  h += '</div>';
+  if (!now.length) h += '<p class="micro">Pick something from Triage — or don’t. Nothing here goes stale.</p>';
+  if (state.cleared > 0) h += '<div class="goodday">Done today: ' + state.cleared + ' · the fire is a little warmer.</div>';
+  const later = state.items.filter(i => i.bucket === 'later');
+  if (later.length) {
+    h += '<div class="h2">Parked <span class="tiny">— ' + later.length + '</span></div><div class="list">';
+    later.forEach(p => {
+      h += '<div class="row"><div class="rowmain"><div class="rowtitle">' + esc(p.title) + '</div>' +
+        '<div class="rowsub">' + (p.from ? esc(p.from) + ' · ' : '') + 'about ' + p.est + ' min</div></div>' +
+        '<button class="go" data-act="bring-back" data-id="' + p.id + '">Pick up</button></div>';
+    });
+    h += '</div>';
+  }
+  return h;
+}
+
+function creatureSVG(){
+  return '<svg class="creature" width="112" height="122" viewBox="0 0 112 122" aria-hidden="true">' +
+    '<defs><radialGradient id="cg" cx="50%" cy="32%" r="72%">' +
+      '<stop offset="0%" style="stop-color:var(--amb2);stop-opacity:.98"/>' +
+      '<stop offset="100%" style="stop-color:var(--amb);stop-opacity:.9"/>' +
+    '</radialGradient></defs>' +
+    '<g class="blob">' +
+      '<ellipse cx="56" cy="110" rx="32" ry="7" fill="#000" opacity=".28"/>' +
+      '<ellipse cx="56" cy="74" rx="38" ry="34" fill="url(#cg)"/>' +
+      '<g class="eye"><ellipse cx="43" cy="70" rx="6.5" ry="8" fill="#22160e"/><circle cx="45" cy="67" r="2" fill="#fff" opacity=".9"/></g>' +
+      '<g class="eye"><ellipse cx="69" cy="70" rx="6.5" ry="8" fill="#22160e"/><circle cx="71" cy="67" r="2" fill="#fff" opacity=".9"/></g>' +
+      '<ellipse cx="34" cy="83" rx="6" ry="3.6" fill="#ff7a5c" opacity=".32"/>' +
+      '<ellipse cx="78" cy="83" rx="6" ry="3.6" fill="#ff7a5c" opacity=".32"/>' +
+      '<path d="M50 87 q6 5 12 0" stroke="#22160e" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".75"/>' +
+    '</g></svg>';
+}
+
+function viewCamp(){
+  const L = levelInfo(state.xp);
+  const w = Math.min(100, Math.max(0, state.warmth));
+  const fs = (0.55 + (w / 100) * 0.85).toFixed(2);
+  let h = '<div class="scene">' + creatureSVG() +
+    '<div class="fire" style="--fs:' + fs + '"><div class="flame"></div><div class="flame f2"></div></div></div>';
+  h += '<div class="quote">' + LINES[(new Date().getDate()) % LINES.length] + '</div>';
+  h += '<div class="statrow">' +
+    '<div class="stat"><b>' + state.xp + '</b><span>XP total</span></div>' +
+    '<div class="stat"><b>' + state.sparks + '</b><span>sparks ✦</span></div>' +
+    '<div class="stat"><b>' + esc(L.name) + '</b><span>rank</span></div>' +
+  '</div>';
+  h += '<div class="h2">Camp themes <span class="tiny">— bought with sparks from the game</span></div><div class="themerow">';
+  THEMES.forEach(t => {
+    const owned = state.owned.includes(t.id);
+    h += '<button class="theme' + (state.theme === t.id ? ' on' : '') + '" data-act="theme" data-id="' + t.id + '">' +
+      '<span class="dot" style="background:linear-gradient(135deg,' + t.v['--amb'] + ',' + t.v['--amb2'] + ')"></span>' +
+      t.name + (owned ? '' : '<em>✦ ' + t.cost + '</em>') + '</button>';
+  });
+  h += '</div>';
+  h += '<div class="h2">Today</div>';
+  if (state.log.length) {
+    h += '<div class="loglist">' + state.log.slice(0, 12).map(l =>
+      '<div class="logrow"><time>' + hhmm(l.t) + '</time><span>' + esc(l.msg) + '</span></div>').join('') + '</div>';
+  } else {
+    h += '<p class="mut">Nothing logged yet today.</p>';
+  }
+  h += '<div class="fine">Sound is ' + (state.sound ? 'on' : 'off') + ' · ' +
+    '<button class="reset" data-act="sound">' + (state.sound ? 'turn it off' : 'turn it on') + '</button><br>' +
+    'Everything lives in this phone only. ' +
+    '<button class="reset" data-act="reset">Start fresh</button></div>';
+  return h;
+}
+
+function viewPlay(){
+  return '<div class="playhero"><div class="ph-glow"></div>' +
+    '<div class="tag">a small game</div>' +
+    '<h1>Ember Catch</h1>' +
+    '<p class="mut">Embers drift up from the fire. Tap them. Nothing chases you, nothing counts down, and a missed one costs nothing.</p>' +
+    '<button class="btn primary full" data-act="start-game">Start catching</button></div>' +
+    '<p class="micro">Every 50 points lights a spark ✦. Sparks buy camp themes — pure decoration, so there’s nothing to lose by playing badly. Combo climbs if you catch several in a row.</p>';
+}
+
+/* ================= triage ================= */
+function doTriage(id, to){
+  const it = state.items.find(x => x.id === id);
+  if (!it) return;
+  if (to === 'later') { it.bucket = 'later'; award(2, 'Parked: ' + it.title); render(); return; }
+  if (to === 'released') {
+    state.items = state.items.filter(x => x.id !== id);
+    award(2, 'Let go: ' + it.title);
+    render();
+    return;
+  }
+  const nowCount = state.items.filter(x => x.bucket === 'today' || x.bucket === 'sprint').length;
+  if (nowCount >= 3) {
+    it.bucket = 'later';
+    award(3, 'Slots full — parked: ' + it.title);
+    render();
+    return;
+  }
+  it.bucket = (to === 'sprint') ? 'sprint' : 'today';
+  save();
+  render();
+  openFocus(id);
+}
+
+function bringBack(id){
+  const it = state.items.find(x => x.id === id);
+  if (!it) return;
+  it.bucket = 'inbox';
+  save(); render();
+  showToast('Back in the deck');
+  tone(560, .16, .04);
+}
+
+/* ================= focus session ================= */
+function openFocus(id){
+  const it = state.items.find(x => x.id === id);
+  if (!it) return;
+  if (F && F.tick) clearInterval(F.tick);
+  F = { id: id, stepIdx: 0, t0: Date.now(), dur: it.est * 60000, full: false, tick: null };
+  $('#focus').classList.remove('hidden');
+  paintFocus();
+  F.tick = setInterval(tickFocus, 500);
+  tone(600, .18, .04);
+}
+
+function paintFocus(){
+  if (!F) return;
+  const it = state.items.find(x => x.id === F.id);
+  if (!it) { closeFocus(); return; }
+  const step = F.stepIdx === 0 ? it.firstStep : SMALLER[(F.stepIdx - 1) % SMALLER.length];
+  let h = '<div class="sheet">' +
+    '<div class="fhead"><span class="tag">' + (it.kind === 'msg' ? 'Message' : 'Task') + ' · about ' + it.est + ' min</span>' +
+    '<button class="x" data-act="close-focus">Close</button></div>' +
+    '<h2 class="ftitle">' + esc(it.title) + '</h2>' +
+    (it.from ? '<div class="ffrom">' + esc(it.from) + '</div>' : '') +
+    '<div class="firststep"><div class="fslabel">first tiny step</div>' +
+    '<div class="fstext">' + esc(step) + '</div>' +
+    '<button class="btn small ghost" data-act="smaller" style="margin-top:10px">Even smaller</button></div>';
+  if (it.kind === 'msg') {
+    h += '<div class="draftbox"><div class="fslabel">a reply you can send as-is</div>' +
+      '<textarea id="draft" rows="4">' + esc(it.draft || '') + '</textarea>' +
+      '<div class="drow"><button class="btn small" data-act="copy">Copy reply</button></div></div>';
+  }
+  h += '<div class="melt"><div class="puddle"><i id="pfill"></i></div>' +
+    '<div class="meltrow"><span>No rush — this fills on its own</span><span id="pmelt">starting</span></div></div>' +
+    '<div class="actiongap">' +
+      '<button class="btn primary full" data-act="done">Done — that counts</button>' +
+      '<div class="drow" style="margin-top:10px">' +
+        '<button class="btn small ghost" data-act="close-focus">Come back later</button>' +
+        '<button class="btn small ghost" data-act="park-focus">Park it</button>' +
+      '</div>' +
+    '</div></div>';
+  $('#focus').innerHTML = h;
+  const ta = $('#draft');
+  if (ta) ta.addEventListener('input', () => { it.draft = ta.value; save(); });
+  tickFocus();
+}
+
+function tickFocus(){
+  if (!F) return;
+  const el = $('#pfill');
+  if (!el) return;
+  const pct = Math.min(100, ((Date.now() - F.t0) / F.dur) * 100);
+  el.style.width = pct.toFixed(1) + '%';
+  const lab = $('#pmelt');
+  if (pct >= 100) {
+    if (!F.full) { F.full = true; if (lab) lab.textContent = 'plenty ✓'; tone(620, .26, .04); }
+  } else if (lab) {
+    lab.textContent = pct < 3 ? 'starting' : 'filling';
+  }
+}
+
+function closeFocus(){
+  if (F && F.tick) clearInterval(F.tick);
+  F = null;
+  $('#focus').classList.add('hidden');
+  $('#focus').innerHTML = '';
+  render();
+}
+
+function completeFocus(){
+  if (!F) return;
+  const it = state.items.find(x => x.id === F.id);
+  if (!it) { closeFocus(); return; }
+  const gain = 6 + Math.min(14, it.est);
+  state.items = state.items.filter(x => x.id !== it.id);
+  award(gain, 'Finished: ' + it.title, true);
+  closeFocus();
+}
+
+function parkFocus(){
+  if (!F) return;
+  const it = state.items.find(x => x.id === F.id);
+  if (it) {
+    it.bucket = 'later';
+    award(2, 'Parked: ' + it.title);
+  }
+  closeFocus();
+}
+
+function copyDraft(){
+  const ta = $('#draft');
+  if (!ta) return;
+  const txt = ta.value;
+  const done = () => { showToast('Reply copied'); tone(720, .18, .045); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(done).catch(() => fallbackCopy(ta, done));
+  } else {
+    fallbackCopy(ta, done);
+  }
+}
+function fallbackCopy(ta, cb){
+  try {
+    ta.focus(); ta.select(); ta.setSelectionRange(0, 99999);
+    if (document.execCommand('copy')) cb();
+    else showToast('Press and hold to copy');
+  } catch(e){ showToast('Press and hold to copy'); }
+}
+
+/* ================= add sheet ================= */
+function openAdd(){
+  ADD = { kind:'msg', est:5 };
+  paintAdd();
+  $('#add').classList.remove('hidden');
+  setTimeout(() => { const t = $('#add-title'); if (t) t.focus(); }, 90);
+}
+function paintAdd(){
+  const km = $('#add-kind-msg'), kt = $('#add-kind-task');
+  if (km) km.className = 'btn small' + (ADD.kind === 'msg' ? '' : ' ghost');
+  if (kt) kt.className = 'btn small' + (ADD.kind === 'task' ? '' : ' ghost');
+  [1,2,5,10,20].forEach(n => {
+    const b = document.getElementById('est-' + n);
+    if (b) b.className = 'btn small' + (ADD.est === n ? '' : ' ghost');
+  });
+}
+function saveAdd(){
+  const title = ($('#add-title').value || '').trim();
+  if (!title) { showToast('Give it a few words'); return; }
+  const from = ($('#add-from').value || '').trim();
+  state.items.push({
+    id: 'i' + Date.now() + Math.floor(Math.random() * 90),
+    kind: ADD.kind, title: title, from: from, est: ADD.est,
+    bucket: 'inbox', draft: '',
+    firstStep: ADD.kind === 'msg'
+      ? 'Open it, read it once, then say the shortest true thing back.'
+      : 'Open whatever it lives in. Do nothing else yet.'
+  });
+  save();
+  $('#add-title').value = '';
+  $('#add-from').value = '';
+  $('#add').classList.add('hidden');
+  tab = 'triage';
+  render();
+  showToast('Added to the deck');
+  tone(560, .18, .04);
+}
+
+/* ================= themes ================= */
+function pickTheme(id){
+  const t = THEMES.find(x => x.id === id);
+  if (!t) return;
+  if (state.owned.includes(id)) {
+    state.theme = id; save(); applyTheme(); render();
+    showToast(t.name + ' camp');
+    tone(520, .16, .04);
+    return;
+  }
+  if (state.sparks >= t.cost) {
+    state.sparks -= t.cost;
+    state.owned.push(id);
+    state.theme = id;
+    save(); applyTheme(); render();
+    tone(700, .3, .055);
+    setTimeout(() => tone(940, .35, .05), 130);
+    showToast('Unlocked ' + t.name + ' ✦', true);
+  } else {
+    const need = t.cost - state.sparks;
+    showToast('Need ' + need + ' more spark' + (need === 1 ? '' : 's'));
+  }
+}
+
+/* ================= reset ================= */
+function confirmReset(){
+  if (Date.now() - resetArmed < 3000) {
+    resetArmed = 0;
+    state = fresh();
+    save(); applyTheme();
+    tab = 'triage';
+    render();
+    showToast('Fresh start');
+    return;
+  }
+  resetArmed = Date.now();
+  showToast('Tap again to start fresh');
+}
+
+/* ================= game: Ember Catch ================= */
+let G = null, floatT = null;
+
+function startGame(){
+  const c = $('#gc');
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = window.innerWidth, h = window.innerHeight;
+  c.width = Math.round(w * dpr);
+  c.height = Math.round(h * dpr);
+  c.style.width = w + 'px';
+  c.style.height = h + 'px';
+  const ctx = c.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const cs = getComputedStyle(document.documentElement);
+  const amb = (cs.getPropertyValue('--amb') || '#f0a44a').trim() || '#f0a44a';
+  const amb2 = (cs.getPropertyValue('--amb2') || '#ffc76b').trim() || '#ffc76b';
+  G = {
+    ctx: ctx, w: w, h: h, amb: amb, amb2: amb2,
+    embers: [], parts: [], stars: [],
+    score: 0, combo: 0, comboT: 0, spawnT: 0.5, t: 0, flash: 0, shown: 0,
+    last: performance.now(), raf: 0, running: true
+  };
+  for (let i = 0; i < 80; i++) {
+    G.stars.push({ x: Math.random(), y: Math.random() * 0.72, r: Math.random() * 1.2 + 0.3, p: Math.random() * 6.28, s: Math.random() * 2 + 1 });
+  }
+  $('#gscore').textContent = '0';
+  $('#gsub').textContent = '50 points to a spark';
+  $('#gcombo').className = 'gcombo';
+  $('#game').classList.remove('hidden');
+  G.raf = requestAnimationFrame(loop);
+}
+
+function loop(now){
+  if (!G || !G.running) return;
+  let dt = (now - G.last) / 1000;
+  G.last = now;
+  if (dt > 0.05) dt = 0.05;
+  G.t += dt;
+  step(dt);
+  draw();
+  G.raf = requestAnimationFrame(loop);
+}
+
+function step(dt){
+  G.spawnT -= dt;
+  if (G.spawnT <= 0) {
+    G.spawnT = 0.34 + Math.random() * 0.34;
+    const roll = Math.random();
+    let type = 'amber';
+    if (roll > 0.94) type = 'violet';
+    else if (roll > 0.78) type = 'teal';
+    const spec = {
+      amber:  { pts:1, r:7 + Math.random() * 4,     col:G.amb2,  core:'#fff8e6' },
+      teal:   { pts:3, r:8 + Math.random() * 2.5,   col:'#5fe8d0', core:'#eafffb' },
+      violet: { pts:5, r:12 + Math.random() * 3,    col:'#c9a4ff', core:'#f6efff' }
+    }[type];
+    G.embers.push({
+      x: 30 + Math.random() * (G.w - 60),
+      y: G.h + 26 + Math.random() * 40,
+      vy: 105 + Math.random() * 85,
+      r: spec.r, pts: spec.pts, col: spec.col, core: spec.core,
+      ph: Math.random() * 6.28, sw: 10 + Math.random() * 22
+    });
+  }
+  for (let i = G.embers.length - 1; i >= 0; i--) {
+    const e = G.embers[i];
+    e.y -= e.vy * dt;
+    e.x += Math.sin(G.t * 1.6 + e.ph) * e.sw * dt;
+    if (e.y < -40) G.embers.splice(i, 1);
+  }
+  for (let i = G.parts.length - 1; i >= 0; i--) {
+    const p = G.parts[i];
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vy += 90 * dt;
+    p.life -= dt;
+    if (p.life <= 0) G.parts.splice(i, 1);
+  }
+  if (G.comboT > 0) {
+    G.comboT -= dt;
+    if (G.comboT <= 0) G.combo = 0;
+  }
+  if (G.flash > 0) G.flash = Math.max(0, G.flash - dt * 1.6);
+}
+
+function draw(){
+  const ctx = G.ctx, w = G.w, h = G.h, t = G.t;
+  ctx.clearRect(0, 0, w, h);
+
+  const sky = ctx.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, '#05050a');
+  sky.addColorStop(0.62, '#0a0910');
+  sky.addColorStop(1, '#140e0b');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.save();
+  for (let i = 0; i < G.stars.length; i++) {
+    const s = G.stars[i];
+    ctx.globalAlpha = 0.22 + 0.35 * (0.5 + 0.5 * Math.sin(t * s.s + s.p));
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(s.x * w, s.y * h, s.r, 0, 6.2832);
+    ctx.fill();
+  }
+  ctx.restore();
+
+  const ground = ctx.createRadialGradient(w / 2, h + 60, 0, w / 2, h + 60, h * 0.6);
+  ground.addColorStop(0, hexA(G.amb, 0.32));
+  ground.addColorStop(1, hexA(G.amb, 0));
+  ctx.fillStyle = ground;
+  ctx.fillRect(0, h * 0.3, w, h * 0.7);
+
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < G.embers.length; i++) {
+    const e = G.embers[i];
+    const glow = ctx.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.r * 3.4);
+    glow.addColorStop(0, hexA(e.col, 0.55));
+    glow.addColorStop(0.35, hexA(e.col, 0.2));
+    glow.addColorStop(1, hexA(e.col, 0));
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(e.x, e.y, e.r * 3.4, 0, 6.2832);
+    ctx.fill();
+
+    ctx.strokeStyle = hexA(e.col, 0.16);
+    ctx.lineWidth = e.r * 1.1;
+    ctx.beginPath();
+    ctx.moveTo(e.x, e.y + e.r);
+    ctx.lineTo(e.x, e.y + e.r * 4.2);
+    ctx.stroke();
+
+    ctx.fillStyle = hexA(e.col, 0.95);
+    ctx.beginPath();
+    ctx.arc(e.x, e.y, e.r, 0, 6.2832);
+    ctx.fill();
+
+    ctx.fillStyle = hexA(e.core, 0.95);
+    ctx.beginPath();
+    ctx.arc(e.x, e.y, e.r * 0.45, 0, 6.2832);
+    ctx.fill();
+  }
+  for (let i = 0; i < G.parts.length; i++) {
+    const p = G.parts[i];
+    const a = Math.max(0, p.life / p.max);
+    ctx.fillStyle = hexA(p.col, a * 0.9);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r * (0.4 + a * 0.6), 0, 6.2832);
+    ctx.fill();
+  }
+  ctx.restore();
+
+  if (G.flash > 0) {
+    ctx.fillStyle = hexA(G.amb, G.flash * 0.45);
+    ctx.fillRect(0, 0, w, h);
+  }
+}
+
+function floatText(txt){
+  const el = $('#gcombo');
+  if (!el) return;
+  el.textContent = txt;
+  el.classList.add('show');
+  clearTimeout(floatT);
+  floatT = setTimeout(() => el.classList.remove('show'), 900);
+}
+
+function updateHud(){
+  if (!G) return;
+  $('#gscore').textContent = G.score;
+  const s = Math.floor(G.score / 50);
+  if (s > G.shown) {
+    G.shown = s;
+    floatText('+1 ✦ spark');
+    tone(1040, .3, .05);
+  }
+  $('#gsub').textContent = (50 - (G.score % 50)) + ' points to a spark';
+}
+
+function catchAt(x, y){
+  if (!G || !G.running) return;
+  let best = -1, bd = 1e9;
+  for (let i = 0; i < G.embers.length; i++) {
+    const e = G.embers[i];
+    const d = Math.hypot(e.x - x, e.y - y);
+    const lim = Math.max(e.r * 2.6, 40);
+    if (d < lim && d < bd) { bd = d; best = i; }
+  }
+  if (best < 0) {
+    G.parts.push({ x: x, y: y, vx: 0, vy: 0, r: 22, life: 0.35, max: 0.35, col: '#ffffff' });
+    return;
+  }
+  const e = G.embers.splice(best, 1)[0];
+  G.combo = G.comboT > 0 ? G.combo + 1 : 1;
+  G.comboT = 0.95;
+  const mult = 1 + Math.min(4, Math.floor((G.combo - 1) / 5));
+  G.score += e.pts * mult;
+  for (let i = 0; i < 14; i++) {
+    const a = Math.random() * 6.2832;
+    const sp = 40 + Math.random() * 180;
+    G.parts.push({
+      x: e.x, y: e.y,
+      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40,
+      r: 2 + Math.random() * 3,
+      life: 0.45 + Math.random() * 0.45, max: 0.9,
+      col: e.col
+    });
+  }
+  G.flash = Math.min(0.32, G.flash + (e.pts >= 5 ? 0.22 : 0.10));
+  tone(480 + Math.min(900, G.combo * 45), 0.1, 0.05, 'triangle');
+  updateHud();
+  if (G.combo >= 5 && G.combo % 5 === 0) floatText('×' + G.combo + ' — ' + mult + '× points');
+}
+
+function endGame(){
+  if (!G || !G.running) return;
+  G.running = false;
+  cancelAnimationFrame(G.raf);
+  const score = G.score;
+  const sparks = Math.floor(score / 50);
+  const xpGain = Math.floor(score / 6);
+  G = null;
+  $('#game').classList.add('hidden');
+
+  if (score > 0) {
+    state.sparks += sparks;
+    state.xp += xpGain;
+    state.warmth = Math.min(100, state.warmth + 4 + sparks * 4);
+    state.log.unshift({ t: Date.now(), msg: 'Ember Catch — ' + score + ' points, ' + sparks + ' spark' + (sparks === 1 ? '' : 's') });
+    state.log = state.log.slice(0, 40);
+    save();
+  }
+
+  const rank = levelInfo(state.xp).name;
+  const line = score === 0
+    ? 'No embers this time. They’ll drift back.'
+    : (sparks ? 'You lit ' + sparks + ' spark' + (sparks === 1 ? '' : 's') + ' ✦'
+              : 'Nearly a spark — one more catch would have done it.');
+
+  $('#result').innerHTML = '<div class="sheet"><div class="restwrap">' +
+    '<div class="tag">run over</div>' +
+    '<h1 class="rtitle">' + score + ' point' + (score === 1 ? '' : 's') + '</h1>' +
+    '<p class="mut">' + line + '</p>' +
+    (score > 0
+      ? '<div class="statrow" style="margin-top:22px">' +
+          '<div class="stat"><b>+' + sparks + '</b><span>sparks ✦</span></div>' +
+          '<div class="stat"><b>+' + xpGain + '</b><span>XP</span></div>' +
+          '<div class="stat"><b>' + esc(rank) + '</b><span>rank</span></div>' +
+        '</div>'
+      : '') +
+    '<button class="btn primary full" data-act="start-game" style="margin-top:22px">Catch more</button>' +
+    '<button class="btn ghost full" data-act="close-result">Back to camp</button>' +
+  '</div></div>';
+  $('#result').classList.remove('hidden');
+  tone(660, .25, .05);
+  render();
+}
+
+/* ================= events ================= */
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-act]');
+  if (!b) return;
+  const act = b.dataset.act, id = b.dataset.id;
+  if (act === 'tab') { tab = b.dataset.tab; render(); window.scrollTo(0, 0); return; }
+  if (act === 'triage') { doTriage(id, b.dataset.to); return; }
+  if (act === 'open-focus') { openFocus(id); return; }
+  if (act === 'close-focus') { closeFocus(); return; }
+  if (act === 'done') { completeFocus(); return; }
+  if (act === 'park-focus') { parkFocus(); return; }
+  if (act === 'smaller') { if (F) { F.stepIdx++; paintFocus(); tone(560, .09, .03); } return; }
+  if (act === 'copy') { copyDraft(); return; }
+  if (act === 'bring-back') { bringBack(id); return; }
+  if (act === 'add-open') { openAdd(); return; }
+  if (act === 'add-close') { $('#add').classList.add('hidden'); return; }
+  if (act === 'add-kind') { ADD.kind = b.dataset.kind; paintAdd(); return; }
+  if (act === 'add-est') { ADD.est = parseInt(b.dataset.est, 10) || 5; paintAdd(); return; }
+  if (act === 'add-save') { saveAdd(); return; }
+  if (act === 'theme') { pickTheme(id); return; }
+  if (act === 'sound') { state.sound = !state.sound; save(); render(); showToast(state.sound ? 'Sound on' : 'Sound off'); return; }
+  if (act === 'reset') { confirmReset(); return; }
+  if (act === 'start-game') {
+    $('#result').classList.add('hidden');
+    $('#game').classList.remove('hidden');
+    startGame();
+    return;
+  }
+  if (act === 'end-game') { endGame(); return; }
+  if (act === 'close-result') { $('#result').classList.add('hidden'); tab = 'camp'; render(); return; }
+});
+
+/* game taps */
+document.addEventListener('pointerdown', ev => {
+  if (!G || !G.running) return;
+  if (ev.target && ev.target.id === 'gc') catchAt(ev.clientX, ev.clientY);
+}, { passive: true });
+
+/* ================= boot ================= */
+function makeIcon(){
+  try {
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 180;
+    const x = cv.getContext('2d');
+    const g = x.createLinearGradient(0, 0, 180, 180);
+    g.addColorStop(0, '#33210f');
+    g.addColorStop(1, '#100b08');
+    x.fillStyle = g;
+    x.fillRect(0, 0, 180, 180);
+    const fg = x.createRadialGradient(90, 120, 0, 90, 120, 84);
+    fg.addColorStop(0, 'rgba(255,246,214,.95)');
+    fg.addColorStop(0.35, 'rgba(255,199,107,.6)');
+    fg.addColorStop(0.75, 'rgba(240,141,42,.25)');
+    fg.addColorStop(1, 'rgba(240,141,42,0)');
+    x.fillStyle = fg;
+    x.beginPath();
+    x.arc(90, 120, 84, 0, 6.2832);
+    x.fill();
+    x.fillStyle = '#ffb265';
+    x.beginPath();
+    x.moveTo(90, 40);
+    x.quadraticCurveTo(128, 92, 90, 122);
+    x.quadraticCurveTo(52, 92, 90, 40);
+    x.fill();
+    x.fillStyle = '#fff3d6';
+    x.beginPath();
+    x.moveTo(90, 68);
+    x.quadraticCurveTo(110, 98, 90, 116);
+    x.quadraticCurveTo(70, 98, 90, 68);
+    x.fill();
+    const l = document.createElement('link');
+    l.rel = 'apple-touch-icon';
+    l.href = cv.toDataURL('image/png');
+    document.head.appendChild(l);
+  } catch(e){}
+}
+
+function boot(){
+  load();
+  applyTheme();
+  try {
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < 7; i++) {
+      const s = document.createElement('span');
+      s.className = 'sp';
+      s.style.left = (Math.random() * 100) + '%';
+      s.style.animationDuration = (14 + Math.random() * 16) + 's';
+      s.style.animationDelay = (-Math.random() * 20) + 's';
+      s.style.opacity = 0.2 + Math.random() * 0.35;
+      frag.appendChild(s);
+    }
+    document.body.appendChild(frag);
+  } catch(e){}
+  makeIcon();
+  render();
+}
+
+boot();
+</script>
+</body>
+</html>
